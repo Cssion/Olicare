@@ -1,54 +1,21 @@
-# services/recommendation_service.py
-# FUNGSI : Fitur Rekomendasi Jenis Oli dan Pengelolaan Produk Oli (admin).
-# TUGAS  : Cocokkan kendaraan dengan katalog dan produk oli, tampilkan
-#          rekomendasi; admin menambah/mengubah/melihat produk oli.
-
-
-import csv
 import os
 
 from Utilitas.Judul import Judul
 from Utilitas.Rapihkan_Text import text
-from services.Pencatatan_Kilometer import (
-    baca_data, kendaraan_milik, pilih_kendaraan, nama_kendaraan, ke_angka, garis
+from Utilitas.Helper_Data import (
+    FOLDER_DATA, baca_csv, simpan_csv, baca_kendaraan, id_berikutnya,
+    ke_angka, format_rupiah, garis, nama_kendaraan, kendaraan_milik, pilih_kendaraan
 )
 
-DIREKTORI = os.path.dirname(__file__)
-FILE_PRODUK = os.path.join(DIREKTORI, '..', 'data', 'produk_oli.csv')
-FILE_KATALOG = os.path.join(DIREKTORI, '..', 'data', 'katalog_kendaraan.csv')
-FILE_REKOMENDASI = os.path.join(DIREKTORI, '..', 'data', 'rekomendasi_oli.csv')
+FILE_PRODUK = os.path.join(FOLDER_DATA, 'produk_oli.csv')
+FILE_KATALOG = os.path.join(FOLDER_DATA, 'katalog_kendaraan.csv')
+FILE_REKOMENDASI = os.path.join(FOLDER_DATA, 'rekomendasi_oli.csv')
 
 FIELD_PRODUK = [
     'id', 'nama', 'merek', 'jenis', 'viskositas',
     'spesifikasi', 'volume_kemasan', 'harga', 'catatan'
 ]
 
-
-# ============================================================
-# BAGIAN 1: FUNGSI BANTU
-# ============================================================
-
-def baca_csv(nama_file):
-    """Membaca file CSV menjadi list. Kalau file belum ada, hasilnya list kosong."""
-    if not os.path.exists(nama_file):
-        return []
-
-    with open(nama_file, 'r', newline='', encoding='utf-8-sig') as file:
-        reader = csv.DictReader(file, skipinitialspace=True)
-        return list(reader)
-
-
-def format_rupiah(teks):
-    """Contoh: '50000' -> Rp50.000"""
-    angka = ke_angka(teks)
-    if angka is None:
-        return "-"
-    return "Rp" + format(angka, ",").replace(",", ".")
-
-
-# ============================================================
-# BAGIAN 2: REKOMENDASI OLI (PENGGUNA)
-# ============================================================
 
 def cari_katalog(kendaraan, daftar_katalog):
     """
@@ -60,27 +27,23 @@ def cari_katalog(kendaraan, daftar_katalog):
     jenis = text(kendaraan['jenis'])
     tahun = kendaraan['tahun'].strip()
 
-    # Cara 1: kendaraan sudah punya id_katalog
     id_katalog = kendaraan['id_katalog'].strip()
     if id_katalog != "":
         for katalog in daftar_katalog:
             if katalog['id'].strip() == id_katalog:
                 return [katalog], "sesuai katalog kendaraan", True
 
-    # Cara 2: merek dan model (tipe) sama
     cocok = []
     for katalog in daftar_katalog:
         if text(katalog['merek']) == merek and text(katalog['model']) == tipe:
             cocok.append(katalog)
 
     if len(cocok) > 0:
-        # Kalau ada beberapa tahun, pilih yang tahunnya sama dengan kendaraan
         for katalog in cocok:
             if katalog['tahun'].strip() == tahun:
                 return [katalog], "merek, model, dan tahun kendaraan", True
         return [cocok[0]], "merek dan model kendaraan", True
 
-    # Cara 3: tidak ada yang persis, pakai jenis kendaraan (kategori)
     sekategori = []
     for katalog in daftar_katalog:
         if text(katalog['kategori']) == jenis:
@@ -151,7 +114,7 @@ def tampilkan_rekomendasi(kendaraan, katalog, keterangan, persis, daftar_rekomen
         if p is not None:
             print(f"   Jenis oli          : {p['jenis']}")
             print(f"   Ukuran kemasan     : {p['volume_kemasan']}")
-            print(f"   Harga              : {format_rupiah(p['harga'])}")
+            print(f"   Harga              : {format_rupiah(ke_angka(p['harga']))}")
 
         if text(r['terverifikasi']) == "ya":
             print("   Status             : sudah diverifikasi admin")
@@ -169,7 +132,7 @@ def rekomendasi_oli(username):
     """Fungsi utama rekomendasi oli, dipanggil dari Menu_User."""
     Judul("Rekomendasi Oli")
 
-    kolom, data = baca_data()
+    data = baca_kendaraan()
     kendaraan = pilih_kendaraan(kendaraan_milik(data, username))
     if kendaraan is None:
         return
@@ -192,17 +155,6 @@ def rekomendasi_oli(username):
         return
 
     tampilkan_rekomendasi(kendaraan, katalog, keterangan, persis, daftar_rekomendasi)
-
-
-# ============================================================
-# BAGIAN 3: PENGELOLAAN PRODUK OLI (ADMIN)
-# ============================================================
-
-def simpan_produk(data):
-    with open(FILE_PRODUK, 'w', newline='', encoding='utf-8') as file:
-        writer = csv.DictWriter(file, fieldnames=FIELD_PRODUK)
-        writer.writeheader()
-        writer.writerows(data)
 
 
 def input_tidak_kosong(pertanyaan):
@@ -237,7 +189,7 @@ def lihat_produk_oli():
     for p in data:
         print(
             f"{p['id']:<4}{p['nama']:<28}{p['merek']:<10}"
-            f"{p['viskositas']:<8}{p['volume_kemasan']:<9}{format_rupiah(p['harga'])}"
+            f"{p['viskositas']:<8}{p['volume_kemasan']:<9}{format_rupiah(ke_angka(p['harga']))}"
         )
     garis()
 
@@ -256,15 +208,8 @@ def tambah_produk_oli():
 
     data = baca_csv(FILE_PRODUK)
 
-    # Cari id terbesar, lalu tambah 1
-    id_baru = 1
-    for p in data:
-        id_lama = ke_angka(p['id'])
-        if id_lama is not None and id_lama >= id_baru:
-            id_baru = id_lama + 1
-
     data.append({
-        'id': id_baru,
+        'id': id_berikutnya(data),
         'nama': nama,
         'merek': merek,
         'jenis': jenis,
@@ -275,7 +220,7 @@ def tambah_produk_oli():
         'catatan': catatan
     })
 
-    simpan_produk(data)
+    simpan_csv(FILE_PRODUK, FIELD_PRODUK, data)
     print("\nProduk oli berhasil disimpan!")
 
 
@@ -295,7 +240,6 @@ def ubah_produk_oli():
         print("ID produk tidak ditemukan!")
         return
 
-    # Daftar bagian yang bisa diubah
     bagian = ['nama', 'merek', 'jenis', 'viskositas',
               'spesifikasi', 'volume_kemasan', 'harga', 'catatan']
 
@@ -328,7 +272,7 @@ def ubah_produk_oli():
         nilai_baru = input_tidak_kosong(f"{nama_bagian} baru: ")
 
     produk[nama_bagian] = nilai_baru
-    simpan_produk(data)
+    simpan_csv(FILE_PRODUK, FIELD_PRODUK, data)
     print("\nProduk oli berhasil diubah!")
 
 

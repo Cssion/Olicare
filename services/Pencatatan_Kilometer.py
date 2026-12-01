@@ -1,81 +1,10 @@
-import csv
-import os
 from datetime import date
 
-FILE_CSV = os.path.join(os.path.dirname(__file__), '..', 'data', 'kendaraan.csv')
+from Utilitas.Helper_Data import (
+    baca_kendaraan, simpan_kendaraan, ke_angka, garis,
+    nama_kendaraan, kendaraan_milik, pilih_kendaraan
+)
 
-def baca_data():
-    if not os.path.exists(FILE_CSV):
-        return [], []
-
-    with open(FILE_CSV, 'r', newline='', encoding='utf-8-sig') as file:
-        reader = csv.DictReader(file, skipinitialspace=True)
-        kolom = reader.fieldnames
-        baris = list(reader)
-
-    if kolom is None:
-        kolom = []
-    return kolom, baris
-
-
-def simpan_data(kolom, data):
-    with open(FILE_CSV, 'w', newline='', encoding='utf-8') as file:
-        writer = csv.DictWriter(file, fieldnames=kolom)
-        writer.writeheader()
-        writer.writerows(data)
-
-def garis():
-    print("-" * 60)
-
-
-def ke_angka(teks):
-    teks = str(teks).strip()
-    if teks.isdigit():
-        return int(teks)  
-    return None
-
-
-def nama_kendaraan(k):
-    return f"{k['merek']} {k['tipe']} ({k['nomor_polisi']})"
-
-
-def kendaraan_milik(data, username):
-    hasil = []
-    for k in data:
-        if k['username'].strip().lower() == username.strip().lower():
-            hasil.append(k)
-    return hasil
-
-
-def pilih_kendaraan(daftar):
-    if len(daftar) == 0:
-        print("Kamu belum punya kendaraan. Tambahkan dulu di menu Data Kendaraan.")
-        return None
-
-    print("\nPilih kendaraan:")
-    nomor = 1
-    for k in daftar:
-        print(f"{nomor}. {nama_kendaraan(k)}")
-        nomor += 1
-    print("0. Batal")
-
-    pilihan = input("Nomor kendaraan: ")
-
-    if not pilihan.strip().isdigit():
-        print("Input harus berupa angka!")
-        return None
-
-    pilihan = int(pilihan)
-
-    if pilihan == 0:
-        return None
-    if pilihan < 1 or pilihan > len(daftar):
-        print("Nomor kendaraan tidak ada!")
-        return None
-
-    return daftar[pilihan - 1]
-
-# BAGIAN 3: FITUR USER
 
 def ubah_km(username, koreksi):
     if koreksi:
@@ -83,7 +12,7 @@ def ubah_km(username, koreksi):
     else:
         print("\n=== PERBARUI KILOMETER ===")
 
-    kolom, data = baca_data()
+    data = baca_kendaraan()
     kendaraan = pilih_kendaraan(kendaraan_milik(data, username))
     if kendaraan is None:
         return
@@ -99,20 +28,18 @@ def ubah_km(username, koreksi):
     else:
         km_input = input("Kilometer odometer saat ini: ")
 
-    # Validasi: harus angka
     km_baru = ke_angka(km_input)
     if km_baru is None:
         print("Input harus berupa angka bulat!")
         return
 
-    # Validasi: odometer tidak boleh mundur (kecuali mode koreksi)
     if not koreksi and km_lama is not None and km_baru < km_lama:
         print(f"Kilometer tidak boleh lebih kecil dari {km_lama} km.")
         print("Kalau tadi salah ketik, pakai menu Koreksi kilometer.")
         return
 
-    # Konfirmasi sebelum nyimpen
-    print(f"\nKilometer {nama_kendaraan(kendaraan)}: {km_lama} -> {km_baru} km")
+    teks_lama = "-" if km_lama is None else km_lama
+    print(f"\nKilometer {nama_kendaraan(kendaraan)}: {teks_lama} -> {km_baru} km")
     yakin = input("Simpan perubahan? (y/n): ")
 
     if yakin.lower() != "y":
@@ -120,10 +47,9 @@ def ubah_km(username, koreksi):
         return
 
     kendaraan['km'] = str(km_baru)
-    if 'km_diperbarui' in kolom:
-        kendaraan['km_diperbarui'] = date.today().isoformat()  # format YYYY-MM-DD
+    kendaraan['km_diperbarui'] = date.today().isoformat()
 
-    simpan_data(kolom, data)
+    simpan_kendaraan(data)
     print("Kilometer berhasil disimpan!")
 
 
@@ -138,7 +64,7 @@ def koreksi_kilometer(username):
 def cek_kilometer_saya(username):
     print("\n=== CEK KILOMETER ===")
 
-    kolom, data = baca_data()
+    data = baca_kendaraan()
     kendaraan = pilih_kendaraan(kendaraan_milik(data, username))
     if kendaraan is None:
         return
@@ -158,8 +84,6 @@ def cek_kilometer_saya(username):
         print("Terakhir diubah :", diperbarui)
 
 
-# FITUR ADMIN 
-
 def tampilkan_tabel(daftar):
     garis()
     print(f"{'Username':<12}{'Kendaraan':<30}{'Km':>8}  {'Diperbarui'}")
@@ -177,7 +101,7 @@ def tampilkan_tabel(daftar):
 def cek_semua_kilometer():
     print("\n=== KILOMETER SEMUA KENDARAAN ===")
 
-    kolom, data = baca_data()
+    data = baca_kendaraan()
     if len(data) == 0:
         print("Belum ada data kendaraan.")
         return
@@ -188,7 +112,7 @@ def cek_semua_kilometer():
 def cek_kilometer_user():
     username = input("Masukkan username yang ingin dicek: ")
 
-    kolom, data = baca_data()
+    data = baca_kendaraan()
     daftar = kendaraan_milik(data, username)
 
     if len(daftar) == 0:
@@ -199,9 +123,6 @@ def cek_kilometer_user():
     tampilkan_tabel(daftar)
 
 
-
-#MENU UTAMA (dipanggil dari Menu_User / Menu_Admin)
-
 def menu_kilometer(username, role):
     """
     username : username yang sedang login
@@ -209,7 +130,6 @@ def menu_kilometer(username, role):
     """
     role = str(role).strip().lower()
 
-    # Pengaman: role selain admin/user tidak boleh masuk
     if role not in ("admin", "user"):
         print("Role tidak dikenali, akses ditolak.")
         return
@@ -249,4 +169,3 @@ def menu_kilometer(username, role):
                 break
             else:
                 print("Pilihan tidak valid!")
-                

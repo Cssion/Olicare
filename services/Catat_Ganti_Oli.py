@@ -1,91 +1,62 @@
-
-import csv
-import os
-from datetime import datetime
-
-DIREKTORI = os.path.dirname(__file__)
-FILE_CSV = os.path.join(
-    DIREKTORI, '..', 'data', 'kendaraan.csv'
+from Utilitas.Helper_Data import (
+    FILE_PENGGANTIAN, FIELD_PENGGANTIAN,
+    baca_csv, simpan_csv, baca_kendaraan, simpan_kendaraan,
+    id_berikutnya, ke_angka, ke_tanggal, kendaraan_milik, pilih_kendaraan
 )
 
 
 def catat_penggantian_oli(username):
-    with open(FILE_CSV, 'r', newline='', encoding='utf-8-sig') as file:
-        reader = csv.DictReader(file, skipinitialspace=True)
-        data = list(reader)
-
-    kendaraan_user = []
-
-    for kendaraan in data:
-        if kendaraan['username'].strip().lower() == username.strip().lower():
-            kendaraan_user.append(kendaraan)
-
-    if not kendaraan_user:
-        print("Belum ada kendaraan yang terdaftar.")
+    data = baca_kendaraan()
+    kendaraan_dipilih = pilih_kendaraan(kendaraan_milik(data, username))
+    if kendaraan_dipilih is None:
         return
-
-    print("\n=== DAFTAR KENDARAAN ===")
-
-    for i, kendaraan in enumerate(kendaraan_user, start=1):
-        print(
-            f"{i}. {kendaraan['merek']} "
-            f"{kendaraan['tipe']} - {kendaraan['nomor_polisi']}"
-        )
-
-    try:
-        pilihan = int(input("\nPilih kendaraan: "))
-
-        if pilihan < 1 or pilihan > len(kendaraan_user):
-            print("Pilihan tidak valid.")
-            return
-
-    except ValueError:
-        print("Masukkan angka yang benar.")
-        return
-
-    kendaraan_dipilih = kendaraan_user[pilihan - 1]
 
     print("\n=== PENCATATAN PENGGANTIAN OLI ===")
 
-    tanggal = input("Tanggal penggantian (YYYY-MM-DD): ")
-
-    try:
-        datetime.strptime(tanggal, "%Y-%m-%d")
-    except ValueError:
+    tanggal = input("Tanggal penggantian (YYYY-MM-DD): ").strip()
+    if ke_tanggal(tanggal) is None:
         print("Format tanggal tidak valid.")
         return
 
-    try:
-        kilometer = int(input("Kilometer saat penggantian: "))
-
-        if kilometer < 0:
-            print("Kilometer tidak boleh negatif.")
-            return
-
-    except ValueError:
-        print("Kilometer harus berupa angka.")
+    kilometer = ke_angka(input("Kilometer saat penggantian: "))
+    if kilometer is None:
+        print("Kilometer harus berupa angka bulat positif.")
         return
 
     jenis_oli = input("Jenis oli yang digunakan: ").strip()
-
     if not jenis_oli:
         print("Jenis oli tidak boleh kosong.")
         return
 
-    kendaraan_dipilih['km_ganti_terakhir'] = str(kilometer)
-    kendaraan_dipilih['tanggal_ganti_terakhir'] = tanggal
-    kendaraan_dipilih['oli_terakhir'] = jenis_oli
+    bengkel = input("Bengkel (boleh kosong): ").strip()
 
-    with open(FILE_CSV, 'w', newline='', encoding='utf-8') as file:
-        fieldnames = list(data[0].keys())
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(data)
+    harga = input("Biaya (angka saja, boleh kosong): ").strip()
+    if harga != "" and ke_angka(harga) is None:
+        print("Biaya harus berupa angka bulat.")
+        return
+
+    catatan = input("Catatan (boleh kosong): ").strip()
+
+    tanggal_terakhir = ke_tanggal(kendaraan_dipilih['tanggal_ganti_terakhir'])
+    if tanggal_terakhir is None or ke_tanggal(tanggal) >= tanggal_terakhir:
+        kendaraan_dipilih['km_ganti_terakhir'] = str(kilometer)
+        kendaraan_dipilih['tanggal_ganti_terakhir'] = tanggal
+        kendaraan_dipilih['oli_terakhir'] = jenis_oli
+        simpan_kendaraan(data)
+
+    riwayat = baca_csv(FILE_PENGGANTIAN)
+    riwayat.append({
+        'id': id_berikutnya(riwayat),
+        'id_kendaraan': kendaraan_dipilih['id'],
+        'username': kendaraan_dipilih['username'],
+        'tanggal': tanggal,
+        'km': kilometer,
+        'oli': jenis_oli,
+        'bengkel': bengkel,
+        'harga': harga,
+        'catatan': catatan
+    })
+    simpan_csv(FILE_PENGGANTIAN, FIELD_PENGGANTIAN, riwayat)
 
     print("\nPenggantian oli berhasil dicatat!")
     print("Data penggantian terakhir berhasil diperbarui.")
-
-
-if __name__ == "__main__":
-    username = input("Masukkan username: ")
-    catat_penggantian_oli(username)

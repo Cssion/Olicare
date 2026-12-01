@@ -1,9 +1,3 @@
-
-# menus/akun.py
-# FUNGSI : Mengelola proses login dan registrasi akun.
-# TUGAS  : Memvalidasi akun berdasarkan data pada file CSV.
-# CATATAN: Akun baru otomatis mendapatkan role 'user'.
-
 import csv
 import os
 from getpass import getpass

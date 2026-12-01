@@ -1,15 +1,10 @@
-
-# menus/user_menu.py
-# KELAS  : UserMenu
-# FUNGSI : Menu untuk pengguna kendaraan.
-# PILIHAN: Data kendaraan, catat kilometer, cek jadwal ganti oli,
-#          catat penggantian oli, riwayat, rekomendasi oli, logout.
-# CATATAN: Hanya menampilkan menu dan menerima input. Perhitungan ada di services/.
-
-from Utilitas.Judul import Judul
 from Utilitas.Rapihkan_Text import text
 from services.Pengelola_Data_Kendaraan import tambah_kendaraan, lihat_kendaraan
 from services.Catat_Ganti_Oli import catat_penggantian_oli
+from services.Cek_Jadwal_ganti_Oli import menu_jadwal_oli
+from services.Pencatatan_Kilometer import menu_kilometer
+from services.Rekomendasi_Oli import rekomendasi_oli
+from menus.Menu_Riwayat_Oli import tampilkan_riwayat_oli
 
 
 def menu_user(username):
@@ -30,7 +25,7 @@ def menu_user(username):
             print("1. Tambah Kendaraan")
             print("2. Lihat Kendaraan")
 
-            pilihan = input("Pilih menu: ")
+            pilihan = text(input("Pilih menu: "))
 
             if pilihan == "1":
                 tambah_kendaraan(username)
@@ -43,16 +38,16 @@ def menu_user(username):
             catat_penggantian_oli(username)
 
         elif userChoose == "3":
-            print("Fitur Cek Jadwal Ganti Oli belum dihubungkan.")
+            menu_jadwal_oli(username, "user")
 
         elif userChoose == "4":
-            print("Fitur Catat Kilometer belum dihubungkan.")
+            menu_kilometer(username, "user")
 
         elif userChoose == "5":
-            print("Fitur Rekomendasi Oli belum dihubungkan.")
+            rekomendasi_oli(username)
 
         elif userChoose == "6":
-            print("Fitur Riwayat Ganti Oli belum dihubungkan.")
+            tampilkan_riwayat_oli(username)
 
         elif userChoose == "7":
             print("Berhasil logout.")

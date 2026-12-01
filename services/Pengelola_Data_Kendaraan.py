@@ -1,50 +1,29 @@
-
-import csv
-import os
-
-DIREKTORI = os.path.dirname(__file__)
-FILE_CSV = os.path.join(DIREKTORI, '..', 'data', 'kendaraan.csv')
-
-FIELD = [
-    'id', 'username', 'pemilik', 'merek', 'tipe',
-    'jenis', 'tahun', 'nomor_polisi', 'km',
-    'km_ganti_terakhir', 'tanggal_ganti_terakhir',
-    'oli_terakhir', 'interval_km', 'interval_hari',
-    'id_katalog', 'km_diperbarui'
-]
-
-
-def baca_data():
-    with open(FILE_CSV, 'r', newline='', encoding='utf-8-sig') as file:
-        reader = csv.DictReader(file, skipinitialspace=True)
-        return list(reader)
+from Utilitas.Helper_Data import baca_kendaraan, simpan_kendaraan, id_berikutnya, ke_angka
 
 
 def tambah_kendaraan(username):
     print("\n=== TAMBAH DATA KENDARAAN ===")
 
-    pemilik = input("Nama pemilik: ")
-    merek = input("Merek kendaraan: ")
-    tipe = input("Tipe kendaraan: ")
-    jenis = input("Jenis kendaraan: ")
-    tahun = input("Tahun kendaraan: ")
-    nomor_polisi = input("Nomor polisi: ")
-    km = input("Kilometer saat ini: ")
+    pemilik = input("Nama pemilik: ").strip()
+    merek = input("Merek kendaraan (yamaha/honda/suzuki..): ").strip()
+    tipe = input("Tipe kendaraan (vario,beat,scoppy,..): ").strip()
+    jenis = input("Jenis kendaraan (manual/matic): ").strip()
+    tahun = input("Tahun kendaraan: ").strip()
+    nomor_polisi = input("Nomor polisi: ").strip()
+    km = input("Kilometer saat ini: ").strip()
 
-    data = baca_data()
+    if not (pemilik and merek and tipe and jenis and nomor_polisi):
+        print("Semua isian wajib diisi!")
+        return
 
-    id_baru = 1
+    if ke_angka(tahun) is None or ke_angka(km) is None:
+        print("Tahun dan kilometer harus berupa angka bulat!")
+        return
 
-    for kendaraan in data:
-        try:
-            id_lama = int(kendaraan['id'])
-            if id_lama >= id_baru:
-                id_baru = id_lama + 1
-        except (ValueError, KeyError):
-            continue
+    data = baca_kendaraan()
 
-    kendaraan_baru = {
-        'id': id_baru,
+    data.append({
+        'id': id_berikutnya(data),
         'username': username.strip(),
         'pemilik': pemilik,
         'merek': merek,
@@ -60,22 +39,16 @@ def tambah_kendaraan(username):
         'interval_hari': '',
         'id_katalog': '',
         'km_diperbarui': ''
-    }
+    })
 
-    data.append(kendaraan_baru)
-
-    with open(FILE_CSV, 'w', newline='', encoding='utf-8') as file:
-        writer = csv.DictWriter(file, fieldnames=FIELD)
-        writer.writeheader()
-        writer.writerows(data)
-
+    simpan_kendaraan(data)
     print("\nData kendaraan berhasil disimpan!")
 
 
 def lihat_kendaraan(username):
     print("\n=== DATA KENDARAAN SAYA ===")
 
-    data = baca_data()
+    data = baca_kendaraan()
     ditemukan = False
 
     for kendaraan in data:
@@ -93,20 +66,3 @@ def lihat_kendaraan(username):
 
     if not ditemukan:
         print("Belum ada data kendaraan.")
-
-
-if __name__ == "__main__":
-    username = input("Masukkan username: ")
-
-    print("\n=== MENU PENGELOLAAN KENDARAAN ===")
-    print("1. Tambah Kendaraan")
-    print("2. Lihat Kendaraan")
-
-    pilihan = input("Pilih menu: ")
-
-    if pilihan == "1":
-        tambah_kendaraan(username)
-    elif pilihan == "2":
-        lihat_kendaraan(username)
-    else:
-        print("Pilihan tidak valid.")

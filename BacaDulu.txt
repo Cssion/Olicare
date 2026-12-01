@@ -1,29 +1,38 @@
 		Struktur Projek
-olicare/
-├── data
-│		└── users.csv
+Olicare-main/
 ├── main.py
+├── data
+│		├── akun.csv
+│		├── kendaraan.csv
+│		├── penggantian_oli.csv
+│		├── produk_oli.csv
+│		├── katalog_kendaraan.csv
+│		└── rekomendasi_oli.csv
 ├── menus
-│		 ├── akun.py
-│		 ├── __init__.py
-│		 ├── Menu_Admin.py
-│		 ├── Menu_User.py
-├── README.txt
+│		├── __init__.py
+│		├── akun.py
+│		├── Menu_Admin.py
+│		├── Menu_User.py
+│		└── Menu_Riwayat_Oli.py
 ├── services
-│			├── Catat_Ganti_Oli.py
-│			├── Fitur_Pengingat.py
-│			├── __init__.py
-│			├── Pengelola_Data_Kendaraan.py
-│			└── Rekomendasi_Oli.py
+│		├── __init__.py
+│		├── Catat_Ganti_Oli.py
+│		├── Cek_Jadwal_ganti_Oli.py
+│		├── Pencatatan_Kilometer.py
+│		├── Pengelola_Data_Kendaraan.py
+│		├── Rekomendasi_Oli.py
+│		└── Riwayat_ganti_Oli.py
 └── Utilitas
-    ├── cek_akun.py
-    ├── __init__.py
-    ├── Judul.py
+		├── __init__.py
+		├── Helper_Data.py
+		├── Judul.py
+		├── Kelola_User.py
+		└── Rapihkan_Text.py
 
 
-Setiap Fitur ada didalam file services/
-folder menus berisi tampilan awal dari program 
-folder utilitas berisi alat-alat yang bisa digunakan, seperti Judul berfungsi untuk menampilkan teks 
-data .csv berada pada folder data/
+Setiap fitur ada di dalam folder services/
+Folder menus berisi tampilan menu program
+Folder Utilitas berisi alat bantu yang dipakai bersama (Helper_Data.py berisi baca/simpan CSV, validasi angka/tanggal, format rupiah/km, dan pemilihan kendaraan)
+Data .csv berada pada folder data/
 
-main.py menunjukan awal di eksekusinya program
+Jalankan program dari folder ini dengan: python main.py
