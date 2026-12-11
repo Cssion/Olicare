@@ -8,7 +8,8 @@ from menus.Menu_Riwayat_Oli import tampilkan_riwayat_oli
 
 
 def menu_user(username):
-    while True:
+    isContinue = True
+    while isContinue:
         print("\n=== MENU PENGGUNA ===")
         print("1. Pengelolaan Data Kendaraan")
         print("2. Catat Ganti Oli")
@@ -19,20 +20,22 @@ def menu_user(username):
         print("7. Logout")
 
         userChoose = text(input("Pilih Operasi Yang Ingin Dilakukan: "))
-
         if userChoose == "1":
-            print("\n=== PENGELOLAAN DATA KENDARAAN ===")
-            print("1. Tambah Kendaraan")
-            print("2. Lihat Kendaraan")
+                while isContinue:
+                    print("\n=== PENGELOLAAN DATA KENDARAAN ===")
+                    print("1. Tambah Kendaraan")
+                    print("2. Lihat Kendaraan")
 
-            pilihan = text(input("Pilih menu: "))
+                    pilihan = text(input("Pilih menu: "))
 
-            if pilihan == "1":
-                tambah_kendaraan(username)
-            elif pilihan == "2":
-                lihat_kendaraan(username)
-            else:
-                print("Input tidak valid")
+                    if pilihan == "1":
+                        tambah_kendaraan(username)
+                    elif pilihan == "2":
+                        lihat_kendaraan(username)
+                    else:
+                        print("Input tidak valid")
+                        continue
+            
 
         elif userChoose == "2":
             catat_penggantian_oli(username)
