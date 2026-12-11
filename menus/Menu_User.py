@@ -25,6 +25,7 @@ def menu_user(username):
                     print("\n=== PENGELOLAAN DATA KENDARAAN ===")
                     print("1. Tambah Kendaraan")
                     print("2. Lihat Kendaraan")
+                    print("0. Kembali")
 
                     pilihan = text(input("Pilih menu: "))
 
@@ -32,6 +33,8 @@ def menu_user(username):
                         tambah_kendaraan(username)
                     elif pilihan == "2":
                         lihat_kendaraan(username)
+                    elif pilihan == "0":
+                        break
                     else:
                         print("Input tidak valid")
                         continue
