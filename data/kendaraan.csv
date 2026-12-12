@@ -1,1 +1,2 @@
-id,username,pemilik,merek,tipe,jenis,tahun,nomor_polisi,km,km_ganti_terakhir,tanggal_ganti_terakhir,oli_terakhir,interval_km,interval_hari,id_katalog,km_diperbarui
+id,username,pemilik,merek,tipe,jenis,tahun,nomor_polisi,km,km_ganti_terakhir,tanggal_ganti_terakhir,oli_terakhir,interval_km,interval_hari,km_diperbarui
+

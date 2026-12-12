@@ -5,9 +5,7 @@ Olicare-main/
 │		├── akun.csv
 │		├── kendaraan.csv
 │		├── penggantian_oli.csv
-│		├── produk_oli.csv
-│		├── katalog_kendaraan.csv
-│		└── rekomendasi_oli.csv
+│		└── produk_oli.csv
 ├── menus
 │		├── __init__.py
 │		├── akun.py

@@ -8,121 +8,58 @@ from Utilitas.Helper_Data import (
 )
 
 FILE_PRODUK = os.path.join(FOLDER_DATA, 'produk_oli.csv')
-FILE_KATALOG = os.path.join(FOLDER_DATA, 'katalog_kendaraan.csv')
-FILE_REKOMENDASI = os.path.join(FOLDER_DATA, 'rekomendasi_oli.csv')
 
 FIELD_PRODUK = [
-    'id', 'nama', 'merek', 'jenis', 'viskositas',
+    'id', 'nama', 'merek', 'jenis', 'transmisi', 'viskositas',
     'spesifikasi', 'volume_kemasan', 'harga', 'catatan'
 ]
 
-
-def cari_katalog(kendaraan, daftar_katalog):
-    """
-    Mencari data katalog yang cocok dengan kendaraan.
-    Hasil: (daftar katalog cocok, keterangan, apakah cocok persis)
-    """
-    merek = text(kendaraan['merek'])
-    tipe = text(kendaraan['tipe'])
-    jenis = text(kendaraan['jenis'])
-    tahun = kendaraan['tahun'].strip()
-
-    id_katalog = kendaraan['id_katalog'].strip()
-    if id_katalog != "":
-        for katalog in daftar_katalog:
-            if katalog['id'].strip() == id_katalog:
-                return [katalog], "sesuai katalog kendaraan", True
-
-    cocok = []
-    for katalog in daftar_katalog:
-        if text(katalog['merek']) == merek and text(katalog['model']) == tipe:
-            cocok.append(katalog)
-
-    if len(cocok) > 0:
-        for katalog in cocok:
-            if katalog['tahun'].strip() == tahun:
-                return [katalog], "merek, model, dan tahun kendaraan", True
-        return [cocok[0]], "merek dan model kendaraan", True
-
-    sekategori = []
-    for katalog in daftar_katalog:
-        if text(katalog['kategori']) == jenis:
-            sekategori.append(katalog)
-
-    if len(sekategori) > 0:
-        return sekategori, "jenis kendaraan (" + jenis + "), rekomendasi umum", False
-
-    return [], "", False
+# Pilihan transmisi yang boleh diisi admin saat menambah produk oli.
+# "semua" artinya oli itu cocok untuk motor matic maupun manual.
+PILIHAN_TRANSMISI = ['matic', 'manual', 'semua']
 
 
-def urutan_kecocokan(rekomendasi):
-    """Dipakai untuk mengurutkan: tinggi dulu, lalu sedang, lalu lainnya."""
-    kecocokan = text(rekomendasi['kecocokan'])
-    if kecocokan == "tinggi":
-        return 0
-    if kecocokan == "sedang":
-        return 1
-    return 2
+# ======================================================================
+# SISI PENGGUNA: REKOMENDASI OLI
+# Produk yang ditampilkan dipilih dari jenis transmisi kendaraan pengguna
+# (kolom 'jenis' di kendaraan.csv: matic / manual).
+# ======================================================================
+def transmisi_produk(produk):
+    """Transmisi yang cocok untuk satu produk. Kalau kosong (data lama), dianggap 'semua'."""
+    transmisi = text(produk.get('transmisi') or "")
+    if transmisi == "":
+        return "semua"
+    return transmisi
 
 
-def cari_rekomendasi(daftar_katalog_cocok):
-    """Mengambil rekomendasi oli untuk katalog yang cocok, tanpa produk yang dobel."""
-    semua = baca_csv(FILE_REKOMENDASI)
+def cari_produk_cocok(transmisi_kendaraan, daftar_produk):
+    """Mengambil produk oli yang cocok untuk transmisi kendaraan."""
     hasil = []
-    produk_sudah_ada = []
-
-    for katalog in daftar_katalog_cocok:
-        for r in semua:
-            if r['id_katalog'].strip() != katalog['id'].strip():
-                continue
-            if r['id_produk'].strip() in produk_sudah_ada:
-                continue
-            hasil.append(r)
-            produk_sudah_ada.append(r['id_produk'].strip())
-
-    hasil.sort(key=urutan_kecocokan)
+    for p in daftar_produk:
+        transmisi_p = transmisi_produk(p)
+        if transmisi_p == transmisi_kendaraan or transmisi_p == "semua":
+            hasil.append(p)
     return hasil
 
 
-def cari_produk(id_produk, daftar_produk):
-    """Mencari satu produk berdasarkan id. Kalau tidak ketemu, hasilnya None."""
-    for p in daftar_produk:
-        if p['id'].strip() == id_produk.strip():
-            return p
-    return None
-
-
-def tampilkan_rekomendasi(kendaraan, katalog, keterangan, persis, daftar_rekomendasi):
-    produk = baca_csv(FILE_PRODUK)
-
-    print(f"\nKendaraan        : {nama_kendaraan(kendaraan)}")
-    print(f"Dasar pencocokan : {keterangan}")
-    if persis:
-        print(f"Kapasitas oli    : {katalog[0]['kapasitas_oli']}")
+def tampilkan_rekomendasi(kendaraan, transmisi, daftar_produk_cocok):
+    print(f"\nKendaraan : {nama_kendaraan(kendaraan)}")
+    print(f"Transmisi : {transmisi}")
 
     print("\n=== REKOMENDASI OLI ===")
     nomor = 1
-    for r in daftar_rekomendasi:
+    for p in daftar_produk_cocok:
         garis()
-        print(f"{nomor}. {r['nama_produk']} ({r['merek']})")
-        print(f"   Viskositas         : {r['viskositas']}")
-        print(f"   Standar            : {r['standar']}")
-        print(f"   Tingkat kecocokan  : {r['kecocokan']}")
-        print(f"   Volume penggantian : {r['volume_penggantian']}")
+        print(f"{nomor}. {p['nama']} ({p['merek']})")
+        print(f"   Jenis oli          : {p['jenis']}")
+        print(f"   Viskositas         : {p['viskositas']}")
+        print(f"   Spesifikasi        : {p['spesifikasi']}")
+        print(f"   Ukuran kemasan     : {p['volume_kemasan']}")
+        print(f"   Cocok untuk        : motor bertransmisi {transmisi_produk(p)}")
+        print(f"   Harga              : {format_rupiah(ke_angka(p['harga']))}")
 
-        p = cari_produk(r['id_produk'], produk)
-        if p is not None:
-            print(f"   Jenis oli          : {p['jenis']}")
-            print(f"   Ukuran kemasan     : {p['volume_kemasan']}")
-            print(f"   Harga              : {format_rupiah(ke_angka(p['harga']))}")
-
-        if text(r['terverifikasi']) == "ya":
-            print("   Status             : sudah diverifikasi admin")
-        else:
-            print("   Status             : belum diverifikasi admin")
-
-        if r['catatan'].strip() != "":
-            print(f"   Catatan            : {r['catatan']}")
+        if (p['catatan'] or "").strip() != "":
+            print(f"   Catatan            : {p['catatan']}")
         nomor += 1
     garis()
     print("Pilih oli yang sesuai, lalu catat di menu Catat Ganti Oli setelah penggantian.")
@@ -137,24 +74,30 @@ def rekomendasi_oli(username):
     if kendaraan is None:
         return
 
-    daftar_katalog = baca_csv(FILE_KATALOG)
-    if len(daftar_katalog) == 0:
-        print("Data katalog kendaraan belum tersedia. Hubungi admin.")
+    daftar_produk = baca_csv(FILE_PRODUK)
+    if len(daftar_produk) == 0:
+        print("Data produk oli belum tersedia. Hubungi admin.")
         return
 
-    katalog, keterangan, persis = cari_katalog(kendaraan, daftar_katalog)
-    if len(katalog) == 0:
-        print(f"\n{nama_kendaraan(kendaraan)} belum ada di katalog.")
-        print("Rekomendasi belum tersedia. Silakan hubungi admin.")
-        return
-
-    daftar_rekomendasi = cari_rekomendasi(katalog)
-    if len(daftar_rekomendasi) == 0:
-        print(f"\nBelum ada rekomendasi oli untuk {nama_kendaraan(kendaraan)}.")
+    transmisi = text(kendaraan['jenis'])
+    produk_cocok = cari_produk_cocok(transmisi, daftar_produk)
+    if len(produk_cocok) == 0:
+        print(f"\nBelum ada produk oli untuk motor bertransmisi {transmisi}.")
         print("Silakan hubungi admin.")
         return
 
-    tampilkan_rekomendasi(kendaraan, katalog, keterangan, persis, daftar_rekomendasi)
+    tampilkan_rekomendasi(kendaraan, transmisi, produk_cocok)
+
+
+# ======================================================================
+# SISI ADMIN: KELOLA PRODUK OLI
+# ======================================================================
+def cari_produk(id_produk, daftar_produk):
+    """Mencari satu produk berdasarkan id. Kalau tidak ketemu, hasilnya None."""
+    for p in daftar_produk:
+        if p['id'].strip() == id_produk.strip():
+            return p
+    return None
 
 
 def input_tidak_kosong(pertanyaan):
@@ -175,6 +118,15 @@ def input_harga(pertanyaan):
         print("Harga harus berupa angka bulat (contoh: 50000)!")
 
 
+def input_transmisi(pertanyaan):
+    """Mengulang pertanyaan sampai jawabannya matic, manual, atau semua."""
+    while True:
+        isi = text(input(pertanyaan))
+        if isi in PILIHAN_TRANSMISI:
+            return isi
+        print("Pilihan harus salah satu dari: " + ", ".join(PILIHAN_TRANSMISI))
+
+
 def lihat_produk_oli():
     print("\n=== DATA PRODUK OLI ===")
 
@@ -183,15 +135,15 @@ def lihat_produk_oli():
         print("Belum ada data produk oli.")
         return
 
-    garis()
-    print(f"{'ID':<4}{'Nama':<28}{'Merek':<10}{'Visk.':<8}{'Kemasan':<9}{'Harga'}")
-    garis()
+    garis(80)
+    print(f"{'ID':<4}{'Nama':<26}{'Merek':<10}{'Transmisi':<11}{'Visk.':<8}{'Kemasan':<9}{'Harga'}")
+    garis(80)
     for p in data:
         print(
-            f"{p['id']:<4}{p['nama']:<28}{p['merek']:<10}"
+            f"{p['id']:<4}{p['nama']:<26}{p['merek']:<10}{transmisi_produk(p):<11}"
             f"{p['viskositas']:<8}{p['volume_kemasan']:<9}{format_rupiah(ke_angka(p['harga']))}"
         )
-    garis()
+    garis(80)
 
 
 def tambah_produk_oli():
@@ -200,6 +152,7 @@ def tambah_produk_oli():
     nama = input_tidak_kosong("Nama produk: ")
     merek = input_tidak_kosong("Merek: ")
     jenis = input_tidak_kosong("Jenis (mineral/semi-sintetik/sintetik): ")
+    transmisi = input_transmisi("Cocok untuk motor bertransmisi (matic/manual/semua): ")
     viskositas = input_tidak_kosong("Viskositas (contoh 10W-30): ")
     spesifikasi = input_tidak_kosong("Spesifikasi (contoh JASO MB): ")
     volume = input_tidak_kosong("Volume kemasan (contoh 0.8 L): ")
@@ -213,6 +166,7 @@ def tambah_produk_oli():
         'nama': nama,
         'merek': merek,
         'jenis': jenis,
+        'transmisi': transmisi,
         'viskositas': viskositas,
         'spesifikasi': spesifikasi,
         'volume_kemasan': volume,
@@ -240,13 +194,17 @@ def ubah_produk_oli():
         print("ID produk tidak ditemukan!")
         return
 
-    bagian = ['nama', 'merek', 'jenis', 'viskositas',
+    bagian = ['nama', 'merek', 'jenis', 'transmisi', 'viskositas',
               'spesifikasi', 'volume_kemasan', 'harga', 'catatan']
 
     print(f"\nProduk: {produk['nama']}")
     nomor = 1
     for b in bagian:
-        print(f"{nomor}. {b} (sekarang: {produk[b]})")
+        if b == 'transmisi':
+            sekarang = transmisi_produk(produk)
+        else:
+            sekarang = produk[b]
+        print(f"{nomor}. {b} (sekarang: {sekarang})")
         nomor += 1
     print("0. Batal")
 
@@ -266,6 +224,8 @@ def ubah_produk_oli():
 
     if nama_bagian == 'harga':
         nilai_baru = input_harga("Harga baru (angka saja): ")
+    elif nama_bagian == 'transmisi':
+        nilai_baru = input_transmisi("Transmisi baru (matic/manual/semua): ")
     elif nama_bagian == 'catatan':
         nilai_baru = input("Catatan baru: ").strip()
     else:

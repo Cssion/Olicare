@@ -13,7 +13,7 @@ Proyek mata kuliah Rekayasa Perangkat Lunak, Program Studi RPL, Universitas Pend
 - **Pengecekan Jadwal Penggantian Oli**: menampilkan status jadwal dan pengingat berdasarkan kilometer, waktu, dan interval penggantian.
 - **Pencatatan Penggantian Oli**: menyimpan catatan penggantian oli (tanggal, kilometer, oli, bengkel, biaya, catatan).
 - **Riwayat Penggantian Oli**: menampilkan kembali catatan penggantian oli per kendaraan.
-- **Rekomendasi Jenis Oli**: memberi rekomendasi oli yang cocok berdasarkan data kendaraan dan katalog produk.
+- **Rekomendasi Jenis Oli**: memberi rekomendasi oli berdasarkan jenis transmisi kendaraan (matic/manual) dan data produk oli yang diisi admin.
 
 ## Alur Penggunaan
 
@@ -26,7 +26,7 @@ Proyek mata kuliah Rekayasa Perangkat Lunak, Program Studi RPL, Universitas Pend
 ## Pengguna Sistem
 
 - **Pengguna Kendaraan**: mengelola kendaraan, mencatat kilometer, mengecek jadwal, mencatat dan melihat riwayat penggantian oli, serta melihat rekomendasi oli.
-- **Admin OliCare**: mengelola data pendukung seperti data produk oli dan katalog untuk rekomendasi.
+- **Admin OliCare**: mengelola data produk oli, termasuk transmisi kendaraan yang cocok untuk tiap produk.
 
 ## Teknologi
 
@@ -65,13 +65,11 @@ python main.py
 Data utama yang dikelola sistem (detail lengkap ada di Kamus Data pada dokumen SKPL):
 
 - **Pengguna**: username, nama_lengkap, telepon, role, salt, password_hash, iterasi, aktif, dibuat_pada, wajib_ganti_password
-- **Kendaraan**: id, username, pemilik, merek, tipe, jenis, tahun, nomor_polisi, km, km_ganti_terakhir, tanggal_ganti_terakhir, oli_terakhir, interval_km, interval_hari, id_katalog, km_diperbarui
+- **Kendaraan**: id, username, pemilik, merek, tipe, jenis, tahun, nomor_polisi, km, km_ganti_terakhir, tanggal_ganti_terakhir, oli_terakhir, interval_km, interval_hari, km_diperbarui
 - **Kilometer**: id, km, km_diperbarui
 - **Jadwal Oli**: interval_km, interval_hari, target_km, sisa_km, target_tanggal, sisa_hari
 - **Pengingat Oli**: level, status, jenis, alasan, interval_km, target_km, sisa_km, level_km, interval_hari, target_tanggal, sisa_hari, level_tanggal
-- **Produk Oli**: id, nama, merek, jenis, viskositas, spesifikasi, volume_kemasan, harga, catatan
-- **Katalog Kendaraan**: id, merek, model, tahun, kategori, kapasitas_oli, catatan
-- **Rekomendasi Oli**: id, id_katalog, id_produk, nama_produk, merek, viskositas, standar, kecocokan, volume_penggantian, terverifikasi, catatan
+- **Produk Oli**: id, nama, merek, jenis, transmisi, viskositas, spesifikasi, volume_kemasan, harga, catatan
 - **Penggantian Oli**: id, id_kendaraan, username, tanggal, km, oli, bengkel, harga, catatan
 - **Riwayat Penggantian Oli**: id, nama_kendaraan, id_kendaraan, username, tanggal, km, oli, bengkel, harga, catatan
 - **Pengaturan Pengingat**: interval_km, interval_hari, ambang_km, ambang_hari

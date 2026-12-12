@@ -1,6 +1,6 @@
 import csv
 import os
-from datetime import datetime
+from datetime import datetime,date
 
 FOLDER_DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
 
@@ -12,7 +12,7 @@ FIELD_KENDARAAN = [
     'jenis', 'tahun', 'nomor_polisi', 'km',
     'km_ganti_terakhir', 'tanggal_ganti_terakhir',
     'oli_terakhir', 'interval_km', 'interval_hari',
-    'id_katalog', 'km_diperbarui'
+    'km_diperbarui'
 ]
 
 FIELD_PENGGANTIAN = [
@@ -66,7 +66,10 @@ def ke_angka(teks):
 
 def ke_tanggal(teks):
     try:
-        return datetime.strptime(str(teks).strip(), '%Y-%m-%d').date()
+        tanggal = datetime.strptime(str(teks).strip(), '%Y-%m-%d').date()
+        if tanggal.year > date.today().year:
+            return None
+        return tanggal
     except ValueError:
         return None
 

@@ -8,14 +8,15 @@ from Utilitas.Helper_Data import (
 def catat_penggantian_oli(username):
     data = baca_kendaraan()
     kendaraan_dipilih = pilih_kendaraan(kendaraan_milik(data, username))
+    tanggal_terakhir = ke_tanggal(kendaraan_dipilih['tanggal_ganti_terakhir'])
     if kendaraan_dipilih is None:
         return
 
     print("\n=== PENCATATAN PENGGANTIAN OLI ===")
 
     tanggal = input("Tanggal penggantian (YYYY-MM-DD): ").strip()
-    if ke_tanggal(tanggal) is None:
-        print("Format tanggal tidak valid.")
+    if ke_tanggal(tanggal) is None or (tanggal_terakhir is not None and ke_tanggal(tanggal) <= tanggal_terakhir):
+        print("tanggal tidak valid. periksa kembali tanggal pergantian oli")
         return
 
     kilometer = ke_angka(input("Kilometer saat penggantian: "))
@@ -37,7 +38,7 @@ def catat_penggantian_oli(username):
 
     catatan = input("Catatan (boleh kosong): ").strip()
 
-    tanggal_terakhir = ke_tanggal(kendaraan_dipilih['tanggal_ganti_terakhir'])
+   
     if tanggal_terakhir is None or ke_tanggal(tanggal) >= tanggal_terakhir:
         kendaraan_dipilih['km_ganti_terakhir'] = str(kilometer)
         kendaraan_dipilih['tanggal_ganti_terakhir'] = tanggal

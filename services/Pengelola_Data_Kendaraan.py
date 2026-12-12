@@ -1,3 +1,4 @@
+from Utilitas.Rapihkan_Text import text
 from Utilitas.Helper_Data import baca_kendaraan, simpan_kendaraan, id_berikutnya, ke_angka
 
 
@@ -7,13 +8,17 @@ def tambah_kendaraan(username):
     pemilik = input("Nama pemilik: ").strip()
     merek = input("Merek kendaraan (yamaha/honda/suzuki..): ").strip()
     tipe = input("Tipe kendaraan (vario,beat,scoppy,..): ").strip()
-    jenis = input("Jenis kendaraan (manual/matic): ").strip()
+    jenis = text(input("Jenis kendaraan / transmisi (matic/manual): "))
     tahun = input("Tahun kendaraan: ").strip()
     nomor_polisi = input("Nomor polisi: ").strip()
     km = input("Kilometer saat ini: ").strip()
 
     if not (pemilik and merek and tipe and jenis and nomor_polisi):
         print("Semua isian wajib diisi!")
+        return
+
+    if jenis not in ('matic', 'manual'):
+        print("Jenis kendaraan harus 'matic' atau 'manual'!")
         return
 
     if ke_angka(tahun) is None or ke_angka(km) is None:
@@ -37,7 +42,6 @@ def tambah_kendaraan(username):
         'oli_terakhir': '',
         'interval_km': '',
         'interval_hari': '',
-        'id_katalog': '',
         'km_diperbarui': ''
     })
 
