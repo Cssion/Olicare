@@ -8,9 +8,9 @@ from Utilitas.Helper_Data import (
 def catat_penggantian_oli(username):
     data = baca_kendaraan()
     kendaraan_dipilih = pilih_kendaraan(kendaraan_milik(data, username))
-    tanggal_terakhir = ke_tanggal(kendaraan_dipilih['tanggal_ganti_terakhir'])
     if kendaraan_dipilih is None:
-        return
+        return 
+    tanggal_terakhir = ke_tanggal(kendaraan_dipilih['tanggal_ganti_terakhir'])    
 
     print("\n=== PENCATATAN PENGGANTIAN OLI ===")
 
