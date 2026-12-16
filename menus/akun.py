@@ -3,6 +3,7 @@ import os
 from getpass import getpass
 from Utilitas.Judul import Judul
 from Utilitas.Rapihkan_Text import text
+from Utilitas.input_password import input_password
 
 
 direktori_sekarang = os.path.dirname(__file__)
@@ -16,7 +17,7 @@ def login():
         Judul("Login Page")
 
         username = text(input("Masukkan Username: "))
-        password = getpass("Masukkan Password: ")
+        password = input_password("Masukkan Password: ")
 
         if not username or not password:
             max_percobaan -= 1
@@ -48,7 +49,7 @@ def registrasi():
 
     nama = text(input("Masukkan Nama: "))
     username = input("Masukkan Username: ").strip()
-    password = getpass("Masukkan Password: ").strip()
+    password = input_password("Masukkan Password: ").strip()
 
     if not nama or not username or not password:
         print("Field tidak boleh ada yang kosong!")

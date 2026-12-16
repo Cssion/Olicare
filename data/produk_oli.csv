@@ -1,1 +1,15 @@
 id,nama,merek,jenis,transmisi,viskositas,spesifikasi,volume_kemasan,harga,catatan
+1,Castrol Activ Scoot,Castrol,semi-sintetik,matic,10W-40,JASO MB,0.8 L,60000,
+2,Shell Advance AX7,Shell,semi-sintetik,matic,10W-40,JASO MB,0.8 L,55000,Alternatif harga lebih rendah
+3,Pertamina Enduro 4T,Pertamina,mineral,semua,10W-40,JASO MA2/MB,0.8 L,42000,Cocok untuk matic dan manual
+4,Yamalube Matic,Yamaha,mineral,matic,10W-40,JASO MB,0.8 L,50000,
+5,Federal Ultratec 4T,Federal,semi-sintetik,semua,10W-30,JASO MA2/MB,0.8 L,58000,Cocok untuk matic dan manual
+6,Castrol Activ Scoot,Castrol,semi-sintetik,matic,10W-40,JASO MB,1 L,90000,
+7,Yamalube Matic,Yamaha,mineral,matic,10W-40,JASO MB,1 L,80000,Alternatif lain
+8,Federal Ultratec 4T,Federal,semi-sintetik,semua,10W-30,JASO MA2/MB,1 L,70000,Cocok untuk matic dan manual
+9,AHM Oil MPX2,Honda,mineral,manual,10W-30,JASO MA2,0.8 L,45000,
+10,Castrol Activ 4T,Castrol,semi-sintetik,manual,20W-40,JASO MA2,0.8 L,65000,Alternatif lain
+11,Yamalube Sport,Yamaha,mineral,manual,20W-40,JASO MA2,0.8 L,48000,
+12,Castrol Activ 4T,Castrol,semi-sintetik,manual,20W-40,JASO MA2,1 L,85000,Alternatif lain
+13,Yamalube Sport,Yamaha,mineral,manual,20W-40,JASO MA2,1 L,60000,Alternatif lain
+14,Pertamina Enduro 4T,Pertamina,mineral,semua,10W-40,JASO MA2/MB,1 L,62000,Cocok untuk matic dan manual
